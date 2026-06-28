@@ -30,6 +30,14 @@ const authMiddleware = (req, _res, next) => {
   const userRole = req.headers['x-user-role'];
   const username = req.headers['x-username'];
 
+  console.log(`[AUTH] ${req.method} ${req.originalUrl}`, {
+    'x-user-id': userId,
+    'x-user-role': userRole,
+    'x-username': username,
+    hasAuthHeader: !!req.headers.authorization,
+    hasCookieJwt: !!req.headers.cookie?.includes('jwtToken'),
+  });
+
   if (userId && userRole) {
     req.user = {
       id_usuario: parseInt(userId, 10),
@@ -37,6 +45,7 @@ const authMiddleware = (req, _res, next) => {
       username: username || null,
     };
     logger.info(`Auth (Gateway): usuario ${userId} (${userRole}) autenticado`);
+    console.log('[AUTH] ✓ autenticado via Gateway headers, user:', req.user);
     return next();
   }
 

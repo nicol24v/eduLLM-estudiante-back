@@ -4,7 +4,9 @@ const catchAsync = require('../utils/catchAsync');
 const historyService = require('../services/history.service');
 
 const getList = catchAsync(async (req, res) => {
+  console.log('[HISTORY] getList → user:', req.user, 'query:', req.query);
   const data = await historyService.getList(req.user.id_usuario, req.query.materiaId);
+  console.log('[HISTORY] getList ← filas:', Array.isArray(data) ? data.length : data);
   res.json({ ok: true, data });
 });
 
