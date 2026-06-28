@@ -2,18 +2,32 @@
 
 const catchAsync = require('../utils/catchAsync');
 const AppError = require('../utils/AppError');
+const logger = require('../config/logger');
 const { getPreJoinData } = require('../services/game.service');
 
 const preJoin = catchAsync(async (req, res, next) => {
-  if (!req.userId) return next(new AppError('No autenticado', 401, 'UNAUTHENTICATED'));
+  console.log('[preJoin] ENTER - query:', req.query, 'user:', req.user?.id_usuario);
+  logger.info('preJoin enter', { query: req.query, userId: req.user?.id_usuario });
+
+  if (!req.user) return next(new AppError('No autenticado', 401, 'UNAUTHENTICATED'));
 
   const { codigoAcceso } = req.query;
   if (!codigoAcceso || typeof codigoAcceso !== 'string') {
+    console.log('[preJoin] FAIL: missing codigoAcceso');
+    logger.warn('preJoin missing codigoAcceso', { query: req.query });
     return next(new AppError('codigoAcceso es requerido', 400, 'MISSING_PARAM'));
   }
 
-  const data = await getPreJoinData(codigoAcceso.toUpperCase(), req.userId);
-  res.json({ ok: true, data });
+  try {
+    const data = await getPreJoinData(codigoAcceso.toUpperCase(), req.user.id_usuario);
+    console.log('[preJoin] SUCCESS - data:', JSON.stringify(data));
+    logger.info('preJoin success', { data });
+    res.json({ ok: true, data });
+  } catch (err) {
+    console.log('[preJoin] ERROR:', err.message, err.stack);
+    logger.error('preJoin error', { error: err.message, stack: err.stack, code: err.code });
+    next(err);
+  }
 });
 
 module.exports = { preJoin };

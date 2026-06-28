@@ -1,13 +1,20 @@
 'use strict';
 
 const AppError = require('../utils/AppError');
+const logger = require('../config/logger');
 
-module.exports = (req, _res, next) => {
-  if (!req.userId) {
+const requireEstudiante = (req, _res, next) => {
+  if (!req.user) {
     return next(new AppError('No autenticado', 401, 'UNAUTHENTICATED'));
   }
-  if (req.userRole !== 'estudiante') {
-    return next(new AppError('Acceso denegado', 403, 'FORBIDDEN'));
+
+  const normalizedRol = (req.user.rol || '').replace(/^ROLE_/, '').toLowerCase();
+  if (normalizedRol !== 'estudiante') {
+    logger.warn('requireEstudiante: acceso denegado', { rol: req.user.rol });
+    return next(new AppError('Acceso denegado: solo estudiantes', 403, 'FORBIDDEN'));
   }
+
   next();
 };
+
+module.exports = requireEstudiante;

@@ -1,15 +1,23 @@
-FROM node:18-alpine
+FROM node:20-alpine
+
+# Crear usuario no-root
+RUN addgroup -g 1001 -S nodegroup && \
+    adduser -S nodeuser -G nodegroup -u 1001
 
 WORKDIR /app
 
+# Cambiar propietario
+COPY --chown=nodeuser:nodegroup . .
+
+RUN apk add --no-cache openssl
+RUN npm install -g nodemon
+
 COPY package*.json ./
-RUN npm ci --omit=dev
+RUN npm install
 
-COPY prisma ./prisma
-RUN npx prisma generate
+# No ejecutamos prisma generate aquí, lo hará el script dev
 
-COPY . .
+EXPOSE 8003
 
-EXPOSE 8086
-
-CMD ["node", "server.js"]
+# Usar el script de desarrollo que genera prisma automáticamente
+CMD ["npm", "run", "dev"]
