@@ -3,7 +3,7 @@
 const catchAsync = require('../utils/catchAsync');
 const AppError = require('../utils/AppError');
 const logger = require('../config/logger');
-const { getPreJoinData } = require('../services/game.service');
+const { getPreJoinData, getFrasesEstudiante } = require('../services/game.service');
 
 const preJoin = catchAsync(async (req, res, next) => {
   console.log('[preJoin] ENTER - query:', req.query, 'user:', req.user?.id_usuario);
@@ -30,4 +30,9 @@ const preJoin = catchAsync(async (req, res, next) => {
   }
 });
 
-module.exports = { preJoin };
+const getFrases = catchAsync(async (req, res, next) => {
+  const frases = await getFrasesEstudiante();
+  res.json({ ok: true, data: frases });
+});
+
+module.exports = { preJoin, getFrases };
