@@ -79,4 +79,12 @@ async function resolvePreJoin(codigoAcceso, idUsuario) {
   };
 }
 
-module.exports = { resolvePreJoin };
+async function findParametroByClave(clave) {
+  const param = await prisma.tbl_m_parametro.findUnique({
+    where: { clave },
+    select: { valor: true },
+  });
+  return param?.valor ?? null;
+}
+
+module.exports = { resolvePreJoin, findParametroByClave };
